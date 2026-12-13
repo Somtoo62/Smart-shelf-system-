@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "author": "SmartShelf team",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-hx711", "id": "cell1", "top": -120, "left": 220, "attrs": { "type": "5kg" } },
+    { "type": "wokwi-hx711", "id": "cell2", "top": 20, "left": 220, "attrs": { "type": "5kg" } },
+    { "type": "wokwi-hx711", "id": "cell3", "top": 160, "left": 220, "attrs": { "type": "5kg" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "cell1:VCC", "esp:5V", "red", [] ],
+    [ "cell1:GND", "esp:GND.1", "black", [] ],
+    [ "cell1:DT", "esp:16", "green", [] ],
+    [ "cell1:SCK", "esp:4", "blue", [] ],
+    [ "cell2:VCC", "esp:5V", "red", [] ],
+    [ "cell2:GND", "esp:GND.1", "black", [] ],
+    [ "cell2:DT", "esp:17", "green", [] ],
+    [ "cell2:SCK", "esp:5", "blue", [] ],
+    [ "cell3:VCC", "esp:5V", "red", [] ],
+    [ "cell3:GND", "esp:GND.1", "black", [] ],
+    [ "cell3:DT", "esp:18", "green", [] ],
+    [ "cell3:SCK", "esp:19", "blue", [] ]
+  ],
+  "dependencies": {}
+}
