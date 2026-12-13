@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartShelf Admin</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>SmartShelf · Admin settings</h1><a href="index.html">Dashboard</a><button id="logout">Log out</button></header>
+<main>
+  <p class="muted">Only the shop manager (admin) can change which product each slot holds. Change the product here before putting a different product on a slot.</p>
+  <div class="grid" id="forms"></div>
+  <p id="msg" class="muted"></p>
+</main>
+<script src="app.js"></script>
+<script>Dashboard.initAdmin();</script>
+</body></html>
