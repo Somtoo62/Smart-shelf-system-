@@ -11,8 +11,8 @@ const char* WIFI_SSID = "Wokwi-GUEST";      // Wokwi's virtual Wi-Fi
 const char* WIFI_PASS = "";
 const char* MQTT_HOST = "broker.hivemq.com"; // public broker, no account needed
 const int   MQTT_PORT = 1883;
-// Must match MQTT_TOPIC in server/.env. Change "team42" to something unique.
-const char* MQTT_TOPIC = "smartshelf/team42/readings";
+// Must match MQTT_TOPIC in server/.env.
+const char* MQTT_TOPIC = "smartshelf/halic-sen4100/readings";
 
 // One DT/SCK pair per HX711 (each module needs its own pins)
 const int NUM_SLOTS = 3;
