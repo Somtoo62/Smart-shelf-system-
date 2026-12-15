@@ -101,23 +101,23 @@ test("8. computeStatus returns ok, low, empty, and mismatch", () => {
 test("9. low-stock alert opens when at/below threshold and resolves when replenished", () => {
   const store = createStore();
   processReading(store, { slot: 1, weight: 100 });
-  assert.equal(store.getAlerts(true).some((a) => a.slot === 1 && a.type === "low"), true);
-  processReading(store, { slot: 1, weight: 200 });
-  assert.equal(store.getAlerts(true).some((a) => a.slot === 1 && a.type === "low"), false);
+  assert.equal(store.getAlerts(true).some((a) => a.slotId === 1 && a.type === "low"), true);
+ processReading(store, { slot: 1, weight: 300 });
+  assert.equal(store.getAlerts(true).some((a) => a.slotId === 1 && a.type === "low"), false);
 });
 
 test("10. empty-slot alert opens when count reaches 0", () => {
   const store = createStore();
   processReading(store, { slot: 1, weight: 50 });
   processReading(store, { slot: 1, weight: 0 });
-  assert.equal(store.getAlerts(true).some((a) => a.slot === 1 && a.type === "empty"), true);
+  assert.equal(store.getAlerts(true).some((a) => a.slotId === 1 && a.type === "empty"), true);
 });
 
 test("11. mismatch alert opens and can be acknowledged", () => {
   const store = createStore();
   processReading(store, { slot: 1, weight: 200 });
   processReading(store, { slot: 1, weight: 225 });
-  const open = store.getAlerts(true).find((a) => a.slot === 1 && a.type === "mismatch");
+  const open = store.getAlerts(true).find((a) => a.slotId === 1 && a.type === "mismatch");
   assert.ok(open);
   const acked = store.ackAlert(open.id);
   assert.equal(acked.acked, true);
@@ -126,9 +126,9 @@ test("11. mismatch alert opens and can be acknowledged", () => {
 test("12. getRestock reports needed items per slot", () => {
   const store = createStore();
   processReading(store, { slot: 1, weight: 200 });
-  const item = store.getRestock().find((r) => r.slot === 1);
+  const item = store.getRestock().find((r) => r.slotId === 1);
   assert.equal(item.count, 4);
-  assert.equal(item.needed, 6);
+  assert.equal(item.needed, 16);
 });
 
 test("13. events record state changes up to 100 entries", () => {

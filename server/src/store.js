@@ -6,34 +6,34 @@ function createStore(config = {}) {
   let alertSeq = 1;
 
   const slots = [
-    { id: 1, product: "Bags", unitWeight: 50, tare: 0, capacity: 10, lowThreshold: 2, tolerancePct: 10, weight: null, count: 0, mismatch: false, status: "empty" },
-    { id: 2, product: "Packs", unitWeight: 120, tare: 0, capacity: 10, lowThreshold: 2, tolerancePct: 10, weight: null, count: 0, mismatch: false, status: "empty" },
-    { id: 3, product: "Bottles", unitWeight: 520, tare: 0, capacity: 8, lowThreshold: 2, tolerancePct: 10, weight: null, count: 0, mismatch: false, status: "empty" }
+    { id: 1, product: "Lays", unitWeight: 50, tare: 0, capacity: 20, lowThreshold: 5, tolerancePct: 10, weight: null, count: 0, mismatch: false, status: "empty" },
+    { id: 2, product: "Doritos", unitWeight: 120, tare: 0, capacity: 15, lowThreshold: 4, tolerancePct: 10, weight: null, count: 0, mismatch: false, status: "empty" },
+    { id: 3, product: "Water", unitWeight: 520, tare: 0, capacity: 8, lowThreshold: 2, tolerancePct: 10, weight: null, count: 0, mismatch: false, status: "empty" }
   ];
 
   const alerts = [];
   const events = [];
 
-  function addEvent(type, slotId, message) {
-    events.unshift({ id: events.length + 1, type, slot: slotId, message, at: new Date().toISOString() });
+  function addEvent(type, slotId, message, items = 0) {
+    events.unshift({ id: events.length + 1, type, slotId, items, message, at: new Date().toISOString() });
     if (events.length > 100) events.length = 100;
   }
 
   function raiseAlert(type, slot, message) {
-    const existing = alerts.find((a) => !a.acked && a.slot === slot.id && a.type === type);
+    const existing = alerts.find((a) => !a.acked && a.slotId === slot.id && a.type === type);
     if (existing) {
       existing.message = message;
-      existing.at = new Date().toISOString();
+      existing.createdAt = new Date().toISOString();
       return existing;
     }
-    const alert = { id: alertSeq++, type, slot: slot.id, product: slot.product, message, acked: false, at: new Date().toISOString() };
+    const alert = { id: alertSeq++, type, slotId: slot.id, product: slot.product, message, acked: false, createdAt: new Date().toISOString() };
     alerts.unshift(alert);
     return alert;
   }
 
   function resolveAlertsForSlot(slot, types = ["low", "empty", "mismatch"]) {
     for (const a of alerts) {
-      if (!a.acked && a.slot === slot.id && types.includes(a.type)) {
+      if (!a.acked && a.slotId === slot.id && types.includes(a.type)) {
         if (a.type === "mismatch" && !slot.mismatch) a.acked = true;
         if (a.type === "empty" && slot.count > 0) a.acked = true;
         if (a.type === "low" && slot.count > slot.lowThreshold) a.acked = true;
@@ -80,7 +80,7 @@ function createStore(config = {}) {
       slot.mismatch = false;
       slot.status = computeStatus(slot.count, slot.lowThreshold, false);
     }
-    addEvent("config-changed", slot.id, `Slot ${slot.id} (${slot.product}) updated`);
+    addEvent("config-changed", slot.id, `Slot ${slot.id} (${slot.product}) updated`, 0);
     return slot;
   }
 
@@ -90,10 +90,11 @@ function createStore(config = {}) {
     slot.mismatch = result.mismatch;
     slot.status = result.status;
     const { type, items, delta } = result.change;
-    if (type === "removed") addEvent("removed", slot.id, `slot ${slot.id}: ${items} ${slot.product} (${delta}g) -> removed`);
-    else if (type === "added") addEvent("added", slot.id, `slot ${slot.id}: ${items} ${slot.product} (+${delta}g) -> added`);
+    const itemCount = Number(items) || 0;
+    if (type === "removed") addEvent("removed", slot.id, `slot ${slot.id}: ${itemCount} ${slot.product} (${delta}g) -> removed`, -itemCount);
+    else if (type === "added") addEvent("added", slot.id, `slot ${slot.id}: ${itemCount} ${slot.product} (+${delta}g) -> added`, itemCount);
     else if (type === "mismatch") {
-      addEvent("mismatch", slot.id, `slot ${slot.id}: weight mismatch (${slot.weight}g)`);
+      addEvent("mismatch", slot.id, `slot ${slot.id}: weight mismatch (${slot.weight}g)`, 0);
       raiseAlert("mismatch", slot, `Slot ${slot.id} (${slot.product}) weight mismatch at ${slot.weight}g`);
     }
     if (slot.count === 0) raiseAlert("empty", slot, `Slot ${slot.id} (${slot.product}) is empty`);
@@ -103,7 +104,7 @@ function createStore(config = {}) {
   }
 
   function getRestock() {
-    return slots.filter((s) => s.count < s.capacity).map((s) => ({ slot: s.id, product: s.product, count: s.count, capacity: s.capacity, needed: Math.max(0, s.capacity - s.count) }));
+    return slots.filter((s) => s.count < s.capacity).map((s) => ({ slotId: s.id, product: s.product, count: s.count, capacity: s.capacity, needed: Math.max(0, s.capacity - s.count) }));
   }
 
   function getAlerts(openOnly = false) {
