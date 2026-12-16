@@ -68,7 +68,7 @@ void setup() {
   for (int i = 0; i < NUM_SLOTS; i++) {
     scales[i].begin(DT_PINS[i], SCK_PINS[i]);
     scales[i].set_scale(CAL_FACTOR);
-    scales[i].tare();            // empty slot = 0 g
+    scales[i].set_offset(0); // fixed false removals on startup
     lastSent[i] = -1000;         // force a first send
   }
   connectWiFi();
