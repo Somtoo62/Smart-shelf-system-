@@ -1,7 +1,7 @@
-﻿// Sends test readings over HTTP so the dashboard can be tested without Wokwi.
+// Sends test readings over HTTP so the dashboard can be tested without Wokwi.
 // Usage: npm run simulate   (server must be running)
 const base = process.env.BASE_URL || 'http://localhost:3000';
-const send = (slot, weight) => fetch(${base}/api/readings, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slot, weight }) }).then(r => r.json());
+const send = (slot, weight) => fetch(`${base}/api/readings`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slot, weight }) }).then(r => r.json());
 const wait = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const steps = [
@@ -12,7 +12,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ];
   for (const [label, slot, w] of steps) {
     const r = await send(slot, w);
-    console.log(${label}:  -> count );
+    console.log(`${label}: ${r.change ? r.change.type : r.error} -> count ${r.slot ? r.slot.count : '-'}`);
     await wait(2500);
   }
 })();
