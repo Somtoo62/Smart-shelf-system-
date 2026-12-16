@@ -91,7 +91,7 @@ function createStore(config = {}) {
     slot.status = result.status;
     const { type, items, delta } = result.change;
     const itemCount = Number(items) || 0;
-    if (type === "removed") addEvent("removed", slot.id, `slot ${slot.id}: ${itemCount} ${slot.product} (${delta}g) -> removed`, -itemCount);
+    if (type === "removed") addEvent("removed", slot.id, `slot ${slot.id}: ${itemCount} ${slot.product} (${delta}g) -> removed`, itemCount);
     else if (type === "added") addEvent("added", slot.id, `slot ${slot.id}: ${itemCount} ${slot.product} (+${delta}g) -> added`, itemCount);
     else if (type === "mismatch") {
       addEvent("mismatch", slot.id, `slot ${slot.id}: weight mismatch (${slot.weight}g)`, 0);
