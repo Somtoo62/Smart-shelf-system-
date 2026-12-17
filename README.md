@@ -17,12 +17,17 @@ Wokwi ESP32 + 3 HX711 load cells ──MQTT──▶ broker.hivemq.com ──▶
 Needs Node.js 18 or newer.
 ```bash
 cd server
-cp .env.example .env        # then change the passwords and the MQTT_TOPIC
+cp .env.example .env        # Windows: copy .env.example .env  - then change the passwords
 npm ci
 npm test                    # all tests must pass
 npm start                   # open http://localhost:3000
 ```
 Log in as `admin` or `staff` with the passwords from `.env`. Without Wokwi you can test with `npm run simulate` in a second terminal.
+
+**`.env` tips**
+- If a password contains `#`, put it in quotes (`STAFF_PASSWORD="abc#123"`). Without quotes, everything after `#` is treated as a comment.
+- If your network blocks MQTT port 1883 (the campus Wi-Fi does), use MQTT over WebSockets: `MQTT_BROKER=ws://broker.hivemq.com:8000/mqtt`. If port 8000 is blocked too, use a phone hotspot. The Wokwi device can stay on port 1883.
+- The server reads `.env` only when it starts, so restart it after a change.
 
 ## Run the end-to-end dashboard tests
 With the server running (`npm start` in `server/`):
@@ -37,11 +42,13 @@ On Windows PowerShell set the passwords first: `$env:ADMIN_PASSWORD="..."; $env:
 ## Run the shelf in Wokwi
 1. Go to https://wokwi.com, create a new **ESP32** project.
 2. Replace `sketch.ino` and `diagram.json` with the files in `firmware/smartshelf-wokwi/`. Add a file `libraries.txt` with the same content as ours (HX711, PubSubClient).
-3. Set `MQTT_TOPIC` in `sketch.ino` to exactly the same value as `MQTT_TOPIC` in `server/.env` (use a unique word instead of `team42`).
-4. Start the simulation. Click a load cell and drag its weight. The Serial Monitor shows `Sent {"slot":1,"weight":...}` and the dashboard updates.
-5. **Calibration (once):** set load cell 1 to 1000 g, read `raw=` in the Serial Monitor, set `CAL_FACTOR = raw / 1000`, restart.
+3. `MQTT_TOPIC` in `sketch.ino` must be exactly the same as `MQTT_TOPIC` in `server/.env`. Both are set to `smartshelf/halic-sen4100/readings`.
+4. Start the simulation. Click a load cell and set its weight with the slider; after clicking the slider, the arrow keys move it in exact 10 g steps. The Serial Monitor shows `Sent {"slot":1,"weight":...}` and the dashboard updates.
+5. **Calibration:** done; `CAL_FACTOR = 0.42` (0.60 kg reads 600.0 g). To check it again, set load cell 1 to 1000 g, read `raw=` in the Serial Monitor; the factor is `raw / 1000`.
 
-Slot setup used in the demo (change on the admin page): slot 1 = 50 g bags, slot 2 = 120 g packs, slot 3 = 520 g bottles.
+Slot setup used in the demo (change on the admin page): slot 1 = Lays 50 g (capacity 20, low at 5), slot 2 = Doritos 120 g (capacity 15, low at 4), slot 3 = Water 520 g (capacity 8, low at 2).
+
+Test results: `docs/TEST_REPORT.md`.
 
 ## Git workflow (GitHub Flow)
 - `main` is protected: no direct pushes, every change comes through a pull request with 1 approval and green CI.
